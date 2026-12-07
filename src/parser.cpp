@@ -77,6 +77,14 @@ Command parseCommand(const std::vector<std::string> &tokens){
         if(tokens.size() == 2 && toUpper(tokens[1]) == "ALL"){
             cmd.isValid = true;
         }
+        if(tokens.size() == 3 && toUpper(tokens[1]) == "WHERE"){
+            std::map<std::string, std::string> condition;
+            if(parseFields(tokens, 2, condition)){
+                cmd.conditionField = condition.begin()->first;
+                cmd.conditionValue = condition.begin()->second;
+                cmd.isValid = true;
+            }
+        }
         return cmd;
     }
     else if(cmd.type == "HELP"){
