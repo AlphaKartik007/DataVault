@@ -1,14 +1,18 @@
 #ifndef PARSER_H
 #define PARSER_H
 
+#include "command.h"
+
 #include <string>
 #include <vector>
 #include <map>
+#include <cstddef>
 
 std::vector<std::string> generateTokens(std::string &input);
 std::string toUpper(std::string token);
-bool parseFields(std::vector<std::string> &tokens,
+bool parseFields(const std::vector<std::string> &tokens,
                  size_t from, std::map<std::string, 
                  std::string> &record);
+Command parseCommand(const std::vector<std::string> &tokens);
 
 #endif

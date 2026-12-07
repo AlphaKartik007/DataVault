@@ -1,4 +1,5 @@
 #include "parser.h"
+#include "commands/select.h"
 
 #include <iostream>
 #include <sstream>
@@ -26,7 +27,7 @@ string toUpper(string token)
     return token;
 }
 
-bool parseFields(vector<string> &tokens, size_t from, map<string, string> &record)
+bool parseFields(const vector<string> &tokens, size_t from, map<string, string> &record)
 {
     for (size_t i = from; i < tokens.size(); i++)
     {
@@ -53,4 +54,41 @@ bool parseFields(vector<string> &tokens, size_t from, map<string, string> &recor
         record[key] = value;
     }
     return true;
+}
+
+Command parseCommand(const std::vector<std::string> &tokens){
+    Command cmd;
+
+    if(tokens.empty())return cmd;
+
+    cmd.type = toUpper(tokens[0]);
+
+    if(cmd.type == "INSERT"){
+        if(tokens.size() < 2){
+            return cmd;
+        }
+        
+        if(parseFields(tokens, 1, cmd.fields)){
+            cmd.isValid = true;
+        };
+        return cmd;
+    } 
+    else if(cmd.type == "SELECT"){
+        if(tokens.size() == 2 && toUpper(tokens[1]) == "ALL"){
+            cmd.isValid = true;
+        }
+        return cmd;
+    }
+    else if(cmd.type == "HELP"){
+        if(tokens.size() == 1)cmd.isValid = true;
+
+        return cmd;
+    }
+    else if(cmd.type == "QUIT"){
+        if(tokens.size() == 1)cmd.isValid = true;
+
+        return cmd;
+    }
+
+    return cmd;
 }
