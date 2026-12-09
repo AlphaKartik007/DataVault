@@ -1,5 +1,5 @@
-#ifndef FORMATTER_H
-#define FORMATTER_H
+#ifndef FORMATTER_HPP
+#define FORMATTER_HPP
 
 #include <vector>
 #include <string>

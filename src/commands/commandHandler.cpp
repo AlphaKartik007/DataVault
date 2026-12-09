@@ -1,4 +1,4 @@
-#include "commandHandler.h"
+#include "commandHandler.hpp"
 
 #include <iostream>
 
@@ -29,6 +29,13 @@ void executeCommand(const Command &cmd, Database &db)
             cmd.fields
         );
     }
+    else if(cmd.type == "DELETE")
+    {
+        db.deleteWhere(
+            cmd.conditionField,
+            cmd.conditionValue
+        );
+    }
     else if (cmd.type == "HELP")
     {
         // Print help information
@@ -36,7 +43,8 @@ void executeCommand(const Command &cmd, Database &db)
              << "  INSERT key=value key=value ... -> Add a record (any number of fields).\n"
              << "  SELECT ALL -> Show every record as a table.\n"
              << "  SELECT WHERE key=value -> Show matching records.\n"
-             << "  UPDATE WHERE key=value SET [key=value] -> Update a record with matching fields.\n"
+             << "  UPDATE WHERE key=value SET key=value -> Update a record with matching fields.\n"
+             << "  DELETE WHERE key=value -> Delete matching record(s).\n"
              << "  HELP -> To know all supported commands.\n"
              << "  QUIT -> Exit the program.\n"
              << "Example: INSERT name=Asha age=21\n";

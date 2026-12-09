@@ -1,5 +1,5 @@
-#include "database.h"
-#include "formatter.h"
+#include "database.hpp"
+#include "formatter.hpp"
 
 #include <set>
 #include <algorithm>
@@ -97,7 +97,24 @@ void Database::updateWhere(const std:: string& field,
     if(updatedCount == 0){
         cout<<"No matching records found.\n";
     }else{
-        cout<<updatedCount<<" Record(s) updated successfully.\n";
+        cout<<updatedCount<<" record(s) updated successfully.\n";
     }
 }
-
+void Database::deleteWhere(const std::string& field, const std::string& value){
+    int deletedRecords = 0;
+    for(auto it = table.begin(); it != table.end();){
+        const auto& currRecord = *it;
+        auto fieldIt = currRecord.find(field);
+        if(fieldIt != currRecord.end() && fieldIt->second == value){
+            it = table.erase(it);
+            deletedRecords++;
+        } else{
+            it++;
+        }
+    }
+    if(deletedRecords == 0){
+        cout<<"No matching records found.\n";
+    } else{
+        cout<<deletedRecords<<" record(s) deleted successfully.\n";
+    }
+}

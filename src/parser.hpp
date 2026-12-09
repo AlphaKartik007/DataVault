@@ -1,7 +1,7 @@
-#ifndef PARSER_H
-#define PARSER_H
+#ifndef PARSER_HPP
+#define PARSER_HPP
 
-#include "command.h"
+#include "command.hpp"
 
 #include <string>
 #include <vector>

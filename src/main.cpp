@@ -1,7 +1,7 @@
-#include "parser.h"
-#include "database.h"
-#include "command.h"
-#include "commands/commandHandler.h"
+#include "parser.hpp"
+#include "database.hpp"
+#include "command.hpp"
+#include "commands/commandHandler.hpp"
 
 using namespace std;
 
@@ -21,7 +21,6 @@ int main()
         vector<string> tokens = generateTokens(input);
         if (tokens.empty())
             continue;
-        string command = toUpper(tokens[0]);
 
         Command cmd = parseCommand(tokens);
         if (!cmd.isValid)

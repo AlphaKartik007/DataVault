@@ -1,4 +1,4 @@
-#include "parser.h"
+#include "parser.hpp"
 
 #include <iostream>
 #include <sstream>
@@ -110,6 +110,23 @@ Command parseCommand(const std::vector<std::string> &tokens){
         cmd.conditionValue = condition.begin()->second;
 
         cmd.isValid = true;
+        return cmd;
+    }
+    else if(cmd.type == "DELETE"){
+        if(tokens.size() != 3){
+            return cmd;
+        }
+        if(toUpper(tokens[1]) != "WHERE"){
+            return cmd;
+        }
+        map<string, string> condition;
+        if(!parseFields(tokens, 2, condition)){
+            return cmd;
+        }
+        cmd.conditionField = condition.begin()->first;
+        cmd.conditionValue = condition.begin()->second;
+        cmd.isValid = true;
+
         return cmd;
     }
     else if(cmd.type == "HELP"){

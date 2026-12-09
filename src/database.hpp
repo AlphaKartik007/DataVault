@@ -1,5 +1,5 @@
-#ifndef DATABASE_H
-#define DATABASE_H
+#ifndef DATABASE_HPP
+#define DATABASE_HPP
 
 #include <iostream>
 #include <vector>
@@ -19,6 +19,7 @@ class Database
     void updateWhere(const std::string& field,
                      const std::string& value,
                      const std::map<std::string, std::string>& updates);
+    void deleteWhere(const std::string& field, const std::string& value);
 };
 
 #endif
