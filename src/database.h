@@ -16,6 +16,9 @@ class Database
     void insertRecord(std::map<std::string, std::string> record);
     void selectAll();
     void selectWhere(const std::string& field, const std::string& value);
+    void updateWhere(const std::string& field,
+                     const std::string& value,
+                     const std::map<std::string, std::string>& updates);
 };
 
 #endif

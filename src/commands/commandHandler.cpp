@@ -1,6 +1,4 @@
 #include "commandHandler.h"
-#include "select.h"
-#include "insert.h"
 
 #include <iostream>
 
@@ -10,20 +8,37 @@ void executeCommand(const Command &cmd, Database &db)
 {
     if (cmd.type == "INSERT")
     {
-        handleInsert(cmd, db);
+        db.insertRecord(cmd.fields);
     }
     else if (cmd.type == "SELECT")
     {
-        handleSelect(cmd, db);
+        if (cmd.conditionField.empty())
+        {
+            db.selectAll();
+        }
+        else
+        {
+            db.selectWhere(cmd.conditionField, cmd.conditionValue);
+        }
+    }
+    else if (cmd.type == "UPDATE")
+    {
+        db.updateWhere(
+            cmd.conditionField,
+            cmd.conditionValue,
+            cmd.fields
+        );
     }
     else if (cmd.type == "HELP")
     {
         // Print help information
         cout << "Supported commands:\n"
-             << "  INSERT key=value [key=value ...]  Add a record (any number of fields)\n"
-             << "  SELECT ALL                        Show every record as a table\n"
-             << "  HELP                              Show this message\n"
-             << "  QUIT                              Exit the program\n"
+             << "  INSERT key=value key=value ... -> Add a record (any number of fields).\n"
+             << "  SELECT ALL -> Show every record as a table.\n"
+             << "  SELECT WHERE key=value -> Show matching records.\n"
+             << "  UPDATE WHERE key=value SET [key=value] -> Update a record with matching fields.\n"
+             << "  HELP -> To know all supported commands.\n"
+             << "  QUIT -> Exit the program.\n"
              << "Example: INSERT name=Asha age=21\n";
     }
     else

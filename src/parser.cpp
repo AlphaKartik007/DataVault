@@ -1,5 +1,4 @@
 #include "parser.h"
-#include "commands/select.h"
 
 #include <iostream>
 #include <sstream>
@@ -85,6 +84,32 @@ Command parseCommand(const std::vector<std::string> &tokens){
                 cmd.isValid = true;
             }
         }
+        return cmd;
+    }
+    else if(cmd.type == "UPDATE"){
+        if(tokens.size() < 5){
+            return cmd;
+        }
+        if(toUpper(tokens[1]) != "WHERE" ||
+            toUpper(tokens[3]) != "SET")
+            {
+                return cmd;
+            }
+        map<string, string> condition;
+        if(!parseFields(vector<string>{tokens[2]}, 0, condition)){
+            return cmd;
+        }
+        if(condition.size() != 1){
+            return cmd;
+        }
+        if(!parseFields(tokens, 4, cmd.fields)){
+            return cmd;
+        }
+
+        cmd.conditionField = condition.begin()->first;
+        cmd.conditionValue = condition.begin()->second;
+
+        cmd.isValid = true;
         return cmd;
     }
     else if(cmd.type == "HELP"){

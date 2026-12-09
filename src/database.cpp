@@ -79,3 +79,25 @@ void Database::selectWhere(const std::string& field, const std::string& value){
     }
     displayRecords(matchingRecords);
 }
+
+void Database::updateWhere(const std:: string& field, 
+                            const std::string& value, 
+                            const std::map<std::string, std::string>& updates){
+    int updatedCount = 0;
+    for(auto& record : table){
+        auto it = record.find(field);
+        if(it != record.end() && it->second == value){
+            for(auto& update : updates){
+                record[update.first] = update.second;
+                updatedCount++;
+            }
+        }
+    }
+    
+    if(updatedCount == 0){
+        cout<<"No matching records found.\n";
+    }else{
+        cout<<updatedCount<<" Record(s) updated successfully.\n";
+    }
+}
+
