@@ -3,11 +3,24 @@
 #include "command.hpp"
 #include "commands/commandHandler.hpp"
 
+#include <filesystem>
+
 using namespace std;
 
 int main()
 {
     Database db;
+
+    const string dbPath = "data/dataVault.db";
+
+    if(filesystem::exists(dbPath)){
+        if(!db.loadTable(dbPath)){
+            cerr<<"Failed to load database.\n";
+            return 1;
+        }
+    } else{
+        cout<<"No saved database found.\n";
+    }
 
     while (true)
     {
@@ -36,5 +49,13 @@ int main()
 
         executeCommand(cmd, db);
     }
+
+    if(!db.saveTable(dbPath)){
+        cerr<<"Failed to save database.\n";
+        return 1;
+    }
+
+    cout<<"Database saved successfully.\n";
+    
     return 0;
 }

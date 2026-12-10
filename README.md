@@ -1,105 +1,107 @@
-# Data Vault
+# DataVault
 
-**Data Vault** is a lightweight command-line database built from scratch using C++. The project focuses on understanding the fundamentals of database operations, command parsing, data storage, and structured output formatting.
+**DataVault** is a lightweight command-line database engine built from scratch using C++. It focuses on understanding database fundamentals, command parsing, CRUD operations, file persistence, and structured data formatting.
 
 ## Features
 
 - **INSERT:** Add records using key-value pairs.
-- **SELECT ALL:** Display all stored records in a formatted table.
-- **Dynamic Table Formatting:** Automatically adjusts column widths based on the stored data.
-- **Input Validation:** Handles malformed commands, invalid key-value pairs, and duplicate keys.
+- **SELECT ALL:** Display all records in a formatted table.
+- **SELECT WHERE:** Retrieve records matching a condition.
+- **UPDATE WHERE:** Update fields in matching records.
+- **DELETE WHERE:** Delete records matching a condition.
+- **File Persistence:** Automatically load data on startup and save it on exit.
+- **Dynamic Table Formatting:** Automatically adjusts column widths.
+- **Input Validation:** Handles malformed commands and invalid key-value pairs.
 - **HELP:** Display supported commands.
-- **QUIT:** Exit the application.
-- **Case-insensitive Commands:** Commands can be entered in uppercase or lowercase.
+- **Case-insensitive Commands:** Accept uppercase and lowercase commands.
 
 ## Technologies Used
 
 - C++
-- STL (Standard Template Library)
-- Vectors, Maps, Sets
+- STL (Vectors, Maps, Sets)
 - String Streams
+- File Handling (`fstream`)
 
 ## Getting Started
 
 ### Prerequisites
+- G++ compiler
+- C++17 or later
 
-- A C++ compiler (G++ recommended).
-- C++11 or later.
-
-### Compilation
-
-Clone the repository:
+### Clone the Repository
 
 ```bash
 git clone https://github.com/AlphaKartik007/DataVault.git
 cd DataVault
 ```
 
-Compile the source code:
+### Compile
+
+Run from the project root:
 
 ```bash
-g++ main.cpp -o datavault
+g++ -std=c++17 src/main.cpp src/parser.cpp src/database.cpp src/formatter.cpp src/commands/commandHandler.cpp -o DataVault.exe
 ```
 
-### Running the Application
+### Run
 
-On Windows:
-
-```bash
-.\datavault.exe
+**Windows:**
+```powershell
+.\DataVault.exe
 ```
 
-On Linux/macOS:
-
+**Linux/macOS:**
 ```bash
-./datavault
+./DataVault
 ```
 
 ## Supported Commands
 
 | Command | Description |
 |---|---|
-| `INSERT key=value` | Insert a new record |
+| `INSERT key=value ...` | Insert a new record |
 | `SELECT ALL` | Display all records |
+| `SELECT WHERE key=value` | Retrieve matching records |
+| `UPDATE WHERE key=value SET key=value` | Update matching records |
+| `DELETE WHERE key=value` | Delete matching records |
 | `HELP` | Show available commands |
-| `QUIT` | Exit the application |
+| `QUIT` | Save data and exit |
 
 ### Example
 
 ```text
-INSERT name=Rahul age=21
-Record inserted successfully.
-
-INSERT name=Kartik age=22
+INSERT name=Rahul age=21 city=Delhi
 Record inserted successfully.
 
 SELECT ALL
 
-+---------+-----+
-| name    | age |
-+---------+-----+
-| Rahul   | 21  |
-| Kartik  | 22  |
-+---------+-----+
-2 records
+UPDATE WHERE name=Rahul SET age=22
+
+DELETE WHERE name=Rahul
+
+QUIT
 ```
 
-## Current Limitations
+## Data Persistence
 
-- Data is stored in memory and is lost when the application exits.
-- Field values currently cannot contain spaces.
-- Only the currently implemented commands are supported.
+DataVault stores records in `data/datavault.db`.
 
-## Future Improvements
+Each line represents one record, with fields separated by semicolons and key-value pairs separated by equals signs.
 
-- UPDATE records
-- DELETE records
-- Data persistence using file storage
-- More advanced query operations
+Example:
+
+```text
+name=asha;age=21;city=delhi
+name=rahul;age=22;city=noida
+```
+
+- Existing records are automatically loaded when the application starts.
+- Updated data is automatically saved when the application exits.
+- Field values currently cannot contain spaces, semicolons, or equals signs.
 
 ## Author
 
-**Kartik Deshwal**
+**Kartik Chaudhary**
 
 GitHub: [AlphaKartik007](https://github.com/AlphaKartik007)
 

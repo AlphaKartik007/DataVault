@@ -20,6 +20,8 @@ class Database
                      const std::string& value,
                      const std::map<std::string, std::string>& updates);
     void deleteWhere(const std::string& field, const std::string& value);
+    bool saveTable(const std::string& path) const;
+    bool loadTable(const std::string& path);
 };
 
 #endif
