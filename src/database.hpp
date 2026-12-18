@@ -5,12 +5,17 @@
 #include <vector>
 #include <map>
 #include <string>
+#include <unordered_map>
 
 class Database
 {
     private:
     std::vector<std::map<std::string, std::string>> table;
+    std::unordered_map
+    <std::string, std::unordered_map
+    <std::string, std::vector<int>>> indexes;
     void displayRecords(const std::vector<std::map<std::string, std::string>>& records);
+    void rebuildIndexes();
 
     public:
     void insertRecord(std::map<std::string, std::string> record);
@@ -22,6 +27,7 @@ class Database
     void deleteWhere(const std::string& field, const std::string& value);
     bool saveTable(const std::string& path) const;
     bool loadTable(const std::string& path);
+    void buildIndex(const std::string& field);
 };
 
 #endif

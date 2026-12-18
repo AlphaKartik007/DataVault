@@ -36,6 +36,10 @@ void executeCommand(const Command &cmd, Database &db)
             cmd.conditionValue
         );
     }
+    else if(cmd.type == "INDEX")
+    {
+        db.buildIndex(cmd.conditionField);
+    }
     else if (cmd.type == "HELP")
     {
         // Print help information
@@ -45,6 +49,7 @@ void executeCommand(const Command &cmd, Database &db)
              << "  SELECT WHERE key=value -> Show matching records.\n"
              << "  UPDATE WHERE key=value SET key=value -> Update a record with matching fields.\n"
              << "  DELETE WHERE key=value -> Delete matching record(s).\n"
+             << "  INDEX field -> Build an index on specified field.\n"
              << "  HELP -> To know all supported commands.\n"
              << "  QUIT -> Exit the program.\n"
              << "Example: INSERT name=Asha age=21\n";

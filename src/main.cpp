@@ -22,6 +22,9 @@ int main()
         cout<<"No saved database found.\n";
     }
 
+    // Build index after loading the table:
+    db.buildIndex("name");
+
     while (true)
     {
         string input;
@@ -46,7 +49,6 @@ int main()
         {
             break;
         }
-
         executeCommand(cmd, db);
     }
 

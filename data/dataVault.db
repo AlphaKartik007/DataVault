@@ -1,1 +1,13 @@
-age=25;name=asha
+age=25;city=delhi;name=amit
+age=20;name=ankul
+city=noida;name=sanky
+age=23;city=bengaluru;name=vinit
+city=noida;name=kartik
+city=meerut;name=akshat
+city=agra;name=arjun
+city=mathura;name=arjun
+branch=csds;city=meerut;name=vipul
+age=21;city=delhi;name=asha
+age=22;city=noida;name=rahul
+age=21;city=meerut;name=rohan
+age=23;city=meerut;name=karan

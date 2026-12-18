@@ -8,7 +8,7 @@
 
 using namespace std;
 
-void Database::displayRecords(const std::vector<std::map<std::string, std::string>> &records)
+void Database::displayRecords(const vector<map<string, string>> &records)
 {
     if (records.empty())
     {
@@ -64,7 +64,17 @@ void Database::displayRecords(const std::vector<std::map<std::string, std::strin
 
 void Database::insertRecord(map<string, string> record)
 {
+    int pos = table.size();
+
     table.push_back(record);
+
+    for(auto& index : indexes){
+        const string& field = index.first;
+        auto it = record.find(field);
+        if(it != record.end()){
+            index.second[it->second].push_back(pos);
+        }
+    }
     cout << "Record inserted successfully.\n";
 }
 
@@ -73,36 +83,76 @@ void Database::selectAll()
     displayRecords(table);
 }
 
-void Database::selectWhere(const std::string &field, const std::string &value)
+void Database::selectWhere(const string &field, const string &value)
 {
     std::vector<std::map<std::string, std::string>> matchingRecords;
 
-    for (const auto &record : table)
+    auto indexIt = indexes.find(field);
+    if (indexIt != indexes.end())
     {
-        auto it = record.find(field);
-        if (it != record.end() && it->second == value)
+        cout<<"[Debug] Using index for field: "<<field<<'\n';
+        auto valueIt = indexIt->second.find(value);
+        if (valueIt != indexIt->second.end())
         {
-            matchingRecords.push_back(record);
+            for (int pos : valueIt->second)
+            {
+                matchingRecords.push_back(table[pos]);
+            }
+        }
+    }
+    else
+    {
+        // Fallback: Linear search
+        cout<<"[Debug] Using linear scan for field: "<<field<<'\n';
+        for (const auto &record : table)
+        {
+            auto it = record.find(field);
+            if (it != record.end() && it->second == value)
+            {
+                matchingRecords.push_back(record);
+            }
         }
     }
     displayRecords(matchingRecords);
 }
 
-void Database::updateWhere(const std::string &field,
+void Database::updateWhere(const string &field,
                            const std::string &value,
                            const std::map<std::string, std::string> &updates)
 {
     int updatedCount = 0;
-    for (auto &record : table)
-    {
-        auto it = record.find(field);
-        if (it != record.end() && it->second == value)
-        {
-            for (auto &update : updates)
-            {
-                record[update.first] = update.second;
-                updatedCount++;
+    
+    for(size_t i = 0; i < table.size(); i++){
+        auto condition = table[i].find(field);
+
+        if(condition != table[i].end() && condition->second == value){
+            for(const auto& update : updates){
+                const string& updateField = update.first;
+                const string& newValue = update.second;
+
+                auto indexIt = indexes.find(updateField);
+                if(indexIt != indexes.end()){
+                    auto oldValueIt = table[i].find(updateField);
+
+                    if(oldValueIt != table[i].end()){
+                        string oldValue = oldValueIt->second;
+
+                        auto& positions = indexIt->second[oldValue];
+
+                        positions.erase(
+                            remove(positions.begin(), positions.end(),
+                            static_cast<int>(i)),
+                            positions.end()
+                        );
+                        if(positions.empty()){
+                            indexIt->second.erase(oldValue);
+                        }
+                    }
+                    indexIt->second[newValue].push_back(static_cast<int>(i));
+                }
+                table[i][updateField] = newValue;
             }
+            updatedCount++;
         }
     }
 
@@ -116,7 +166,7 @@ void Database::updateWhere(const std::string &field,
     }
 }
 
-void Database::deleteWhere(const std::string &field, const std::string &value)
+void Database::deleteWhere(const string &field, const string &value)
 {
     int deletedRecords = 0;
     for (auto it = table.begin(); it != table.end();)
@@ -139,6 +189,7 @@ void Database::deleteWhere(const std::string &field, const std::string &value)
     }
     else
     {
+        rebuildIndexes();
         cout << deletedRecords << " record(s) deleted successfully.\n";
     }
 }
@@ -149,7 +200,7 @@ bool Database::saveTable(const string &path) const
     file.open(path);
     if (!file.is_open())
     {
-        cout<<"Error opening the file.\n";
+        cout << "Error opening the file.\n";
         return false;
     }
     for (const auto &records : table)
@@ -157,8 +208,9 @@ bool Database::saveTable(const string &path) const
         bool firstField = true;
         for (const auto &record : records)
         {
-            if(!firstField){
-                file<<";";
+            if (!firstField)
+            {
+                file << ";";
             }
             file << record.first << "=" << record.second;
             firstField = false;
@@ -170,11 +222,13 @@ bool Database::saveTable(const string &path) const
     return success;
 }
 
-bool Database::loadTable(const std::string& path){
+bool Database::loadTable(const string &path)
+{
     ifstream file;
     file.open(path);
-    if(!file.is_open()){
-        cout<<"Error loading the saved file.\n";
+    if (!file.is_open())
+    {
+        cout << "Error loading the saved file.\n";
         return false;
     }
 
@@ -182,23 +236,63 @@ bool Database::loadTable(const std::string& path){
 
     string line;
 
-    while(getline(file, line)){
-        if(line.empty())continue;
+    while (getline(file, line))
+    {
+        if (line.empty())
+            continue;
 
         map<string, string> record;
         stringstream ss(line);
         string token;
-        while(getline(ss, token, ';')){
+        while (getline(ss, token, ';'))
+        {
             auto it = token.find('=');
-            if(it == string::npos)continue;
+            if (it == string::npos)
+                continue;
             string key = token.substr(0, it);
-            string value = token.substr(it+1);
-            if(key.empty() || value.empty())continue;
+            string value = token.substr(it + 1);
+            if (key.empty() || value.empty())
+                continue;
             record[key] = value;
         }
-        if(!record.empty()){
+        if (!record.empty())
+        {
             table.push_back(record);
         }
     }
-    return !file.bad(); 
+    rebuildIndexes();
+    return !file.bad();
 }
+
+void Database::buildIndex(const string &field)
+{
+    indexes[field].clear();
+
+    for (size_t i = 0; i < table.size(); i++)
+    {
+        auto it = table[i].find(field);
+        if (it != table[i].end())
+        {
+            indexes[field][it->second].push_back(static_cast<int>(i));
+        }
+    }
+
+    cout << "Index created successfully for field: " << field << "\n";
+}
+
+void Database::rebuildIndexes()
+{
+    for(auto& index : indexes){
+        index.second.clear();
+
+        const string& field = index.first;
+
+        for(size_t i = 0; i < table.size(); i++){
+            auto it = table[i].find(field);
+            if(it != table[i].end()){
+                index.second[it->second].push_back(static_cast<int>(i));
+            }
+        }
+    }
+}
+

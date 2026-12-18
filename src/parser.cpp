@@ -129,6 +129,13 @@ Command parseCommand(const std::vector<std::string> &tokens){
 
         return cmd;
     }
+    else if(cmd.type == "INDEX"){
+        if(tokens.size() == 2 && tokens[1].size() > 0){
+            cmd.conditionField = tokens[1];
+            cmd.isValid = true;
+        }
+        return cmd;
+    }
     else if(cmd.type == "HELP"){
         if(tokens.size() == 1)cmd.isValid = true;
 
