@@ -16,6 +16,8 @@ class Database
     <std::string, std::vector<int>>> indexes;
     void displayRecords(const std::vector<std::map<std::string, std::string>>& records);
     void rebuildIndexes();
+    std::vector<int> indexedSearch(const std::string& field, const std::string& value) const;
+    std::vector<int> linearSearch(const std::string& field, const std::string& value) const;
 
     public:
     void insertRecord(std::map<std::string, std::string> record);
@@ -28,6 +30,8 @@ class Database
     bool saveTable(const std::string& path) const;
     bool loadTable(const std::string& path);
     void buildIndex(const std::string& field);
+    void loadTestData(const std::vector<std::map<std::string, std::string>>& records);
+    void runBenchmark();
 };
 
 #endif

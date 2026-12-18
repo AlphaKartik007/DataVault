@@ -11,6 +11,10 @@ int main()
 {
     Database db;
 
+    // db.runBenchmark();
+
+    // return 0;
+
     const string dbPath = "data/dataVault.db";
 
     if(filesystem::exists(dbPath)){
@@ -60,4 +64,4 @@ int main()
     cout<<"Database saved successfully.\n";
     
     return 0;
-}
+} 

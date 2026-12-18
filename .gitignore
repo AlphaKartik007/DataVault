@@ -2,4 +2,5 @@
 *.exe
 *.o
 *.out
-dataVault.db
+/data/dataVault.db
+/build/
