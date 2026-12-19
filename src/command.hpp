@@ -5,6 +5,7 @@
 #include <map>
 
 struct Command{
+    std::string tableName;
     std::string type;
     bool isValid = false;
 

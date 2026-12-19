@@ -1,8 +1,9 @@
 #include "parser.hpp"
-#include "database.hpp"
+#include "database/database.hpp"
 #include "command.hpp"
 #include "commands/commandHandler.hpp"
 
+#include <iostream>
 #include <filesystem>
 
 using namespace std;
@@ -11,10 +12,7 @@ int main()
 {
     Database db;
 
-    // db.runBenchmark();
-
-    // return 0;
-
+    /*
     const string dbPath = "data/dataVault.db";
 
     if(filesystem::exists(dbPath)){
@@ -28,6 +26,7 @@ int main()
 
     // Build index after loading the table:
     db.buildIndex("name");
+    */
 
     while (true)
     {
@@ -56,12 +55,14 @@ int main()
         executeCommand(cmd, db);
     }
 
+    /*
     if(!db.saveTable(dbPath)){
         cerr<<"Failed to save database.\n";
         return 1;
     }
 
     cout<<"Database saved successfully.\n";
+    */
     
     return 0;
 } 

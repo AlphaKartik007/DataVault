@@ -1,23 +1,20 @@
-#ifndef DATABASE_HPP
-#define DATABASE_HPP
+#ifndef TABLE_HPP
+#define TABLE_HPP
 
-#include <iostream>
 #include <vector>
-#include <map>
 #include <string>
+#include <map>
 #include <unordered_map>
 
-class Database
-{
+class Table{
     private:
-    std::vector<std::map<std::string, std::string>> table;
+    std::vector<std::map<std::string, std::string>> records;
     std::unordered_map
     <std::string, std::unordered_map
     <std::string, std::vector<int>>> indexes;
     void displayRecords(const std::vector<std::map<std::string, std::string>>& records);
     void rebuildIndexes();
-    std::vector<int> indexedSearch(const std::string& field, const std::string& value) const;
-    std::vector<int> linearSearch(const std::string& field, const std::string& value) const;
+    bool hasIndex(const std::string& field) const;
 
     public:
     void insertRecord(std::map<std::string, std::string> record);
@@ -27,11 +24,11 @@ class Database
                      const std::string& value,
                      const std::map<std::string, std::string>& updates);
     void deleteWhere(const std::string& field, const std::string& value);
+    void buildIndex(const std::string& field);
     bool saveTable(const std::string& path) const;
     bool loadTable(const std::string& path);
-    void buildIndex(const std::string& field);
-    void loadTestData(const std::vector<std::map<std::string, std::string>>& records);
-    void runBenchmark();
+    std::vector<int> indexedSearch(const std::string& field, const std::string& value) const;
+    std::vector<int> linearSearch(const std::string& field, const std::string& value) const;
 };
 
 #endif

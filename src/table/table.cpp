@@ -1,15 +1,15 @@
-#include "database.hpp"
-#include "formatter.hpp"
+#include "table.hpp"
+#include "../formatter.hpp"
 
+#include <iostream>
 #include <set>
 #include <algorithm>
 #include <fstream>
 #include <sstream>
-#include <chrono>
 
 using namespace std;
 
-void Database::rebuildIndexes()
+void Table::rebuildIndexes()
 {
     for (auto &index : indexes)
     {
@@ -17,10 +17,10 @@ void Database::rebuildIndexes()
 
         const string &field = index.first;
 
-        for (size_t i = 0; i < table.size(); i++)
+        for (size_t i = 0; i < records.size(); i++)
         {
-            auto it = table[i].find(field);
-            if (it != table[i].end())
+            auto it = records[i].find(field);
+            if (it != records[i].end())
             {
                 index.second[it->second].push_back(static_cast<int>(i));
             }
@@ -28,7 +28,8 @@ void Database::rebuildIndexes()
     }
 }
 
-void Database::displayRecords(const vector<map<string, string>> &records)
+
+void Table::displayRecords(const vector<map<string, string>> &records)
 {
     if (records.empty())
     {
@@ -82,11 +83,11 @@ void Database::displayRecords(const vector<map<string, string>> &records)
     cout << records.size() << " records\n";
 }
 
-void Database::insertRecord(map<string, string> record)
+void Table::insertRecord(map<string, string> record)
 {
-    int pos = table.size();
+    int pos = records.size();
 
-    table.push_back(record);
+    records.push_back(record);
 
     for (auto &index : indexes)
     {
@@ -100,46 +101,12 @@ void Database::insertRecord(map<string, string> record)
     cout << "Record inserted successfully.\n";
 }
 
-void Database::selectAll()
+void Table::selectAll()
 {
-    displayRecords(table);
+    displayRecords(records);
 }
 
-vector<int> Database::indexedSearch(const string &field, const string &value) const
-{
-    vector<int> matchingPositions;
-
-    auto indexIt = indexes.find(field);
-
-    if (indexIt != indexes.end())
-    {
-        auto valueIt = indexIt->second.find(value);
-
-        if (valueIt != indexIt->second.end())
-        {
-            matchingPositions = valueIt->second;
-        }
-    }
-    return matchingPositions;
-}
-
-vector<int> Database::linearSearch(const string &field, const string &value) const
-{
-    vector<int> matchingPositions;
-
-    for (size_t i = 0; i < table.size(); i++)
-    {
-        auto it = table[i].find(field);
-
-        if (it != table[i].end() && it->second == value)
-        {
-            matchingPositions.push_back(static_cast<int>(i));
-        }
-    }
-    return matchingPositions;
-}
-
-void Database::selectWhere(const string &field, const string &value)
+void Table::selectWhere(const string &field, const string &value)
 {
     vector<map<string, string>> matchingRecords;
 
@@ -152,7 +119,7 @@ void Database::selectWhere(const string &field, const string &value)
         {
             for (int pos : valueIt->second)
             {
-                matchingRecords.push_back(table[pos]);
+                matchingRecords.push_back(records[pos]);
             }
         }
     }
@@ -160,7 +127,7 @@ void Database::selectWhere(const string &field, const string &value)
     {
         // Fallback: Linear search
         cout << "[Debug] Using linear scan for field: " << field << '\n';
-        for (const auto &record : table)
+        for (const auto &record : records)
         {
             auto it = record.find(field);
             if (it != record.end() && it->second == value)
@@ -173,17 +140,17 @@ void Database::selectWhere(const string &field, const string &value)
     displayRecords(matchingRecords);
 }
 
-void Database::updateWhere(const string &field,
+void Table::updateWhere(const string &field,
                            const string &value,
                            const map<string, string> &updates)
 {
     int updatedCount = 0;
 
-    for (size_t i = 0; i < table.size(); i++)
+    for (size_t i = 0; i < records.size(); i++)
     {
-        auto condition = table[i].find(field);
+        auto condition = records[i].find(field);
 
-        if (condition != table[i].end() && condition->second == value)
+        if (condition != records[i].end() && condition->second == value)
         {
             for (const auto &update : updates)
             {
@@ -193,9 +160,9 @@ void Database::updateWhere(const string &field,
                 auto indexIt = indexes.find(updateField);
                 if (indexIt != indexes.end())
                 {
-                    auto oldValueIt = table[i].find(updateField);
+                    auto oldValueIt = records[i].find(updateField);
 
-                    if (oldValueIt != table[i].end())
+                    if (oldValueIt != records[i].end())
                     {
                         string oldValue = oldValueIt->second;
 
@@ -212,7 +179,7 @@ void Database::updateWhere(const string &field,
                     }
                     indexIt->second[newValue].push_back(static_cast<int>(i));
                 }
-                table[i][updateField] = newValue;
+                records[i][updateField] = newValue;
             }
             updatedCount++;
         }
@@ -228,16 +195,16 @@ void Database::updateWhere(const string &field,
     }
 }
 
-void Database::deleteWhere(const string &field, const string &value)
+void Table::deleteWhere(const string &field, const string &value)
 {
     int deletedRecords = 0;
-    for (auto it = table.begin(); it != table.end();)
+    for (auto it = records.begin(); it != records.end();)
     {
         const auto &currRecord = *it;
         auto fieldIt = currRecord.find(field);
         if (fieldIt != currRecord.end() && fieldIt->second == value)
         {
-            it = table.erase(it);
+            it = records.erase(it);
             deletedRecords++;
         }
         else
@@ -256,7 +223,23 @@ void Database::deleteWhere(const string &field, const string &value)
     }
 }
 
-bool Database::saveTable(const string &path) const
+void Table::buildIndex(const string &field)
+{
+    indexes[field].clear();
+
+    for (size_t i = 0; i < records.size(); i++)
+    {
+        auto it = records[i].find(field);
+        if (it != records[i].end())
+        {
+            indexes[field][it->second].push_back(static_cast<int>(i));
+        }
+    }
+
+    cout << "Index created successfully for field: " << field << "\n";
+}
+
+bool Table::saveTable(const string &path) const
 {
     ofstream file;
     file.open(path);
@@ -265,10 +248,10 @@ bool Database::saveTable(const string &path) const
         cout << "Error opening the file.\n";
         return false;
     }
-    for (const auto &records : table)
+    for (const auto &row : records)
     {
         bool firstField = true;
-        for (const auto &record : records)
+        for (const auto &record : row)
         {
             if (!firstField)
             {
@@ -284,7 +267,7 @@ bool Database::saveTable(const string &path) const
     return success;
 }
 
-bool Database::loadTable(const string &path)
+bool Table::loadTable(const string &path)
 {
     ifstream file;
     file.open(path);
@@ -294,7 +277,7 @@ bool Database::loadTable(const string &path)
         return false;
     }
 
-    table.clear();
+    records.clear();
 
     string line;
 
@@ -319,135 +302,47 @@ bool Database::loadTable(const string &path)
         }
         if (!record.empty())
         {
-            table.push_back(record);
+            records.push_back(record);
         }
     }
     rebuildIndexes();
     return !file.bad();
 }
 
-void Database::buildIndex(const string &field)
+vector<int> Table::indexedSearch(const string &field, const string &value) const
 {
-    indexes[field].clear();
+    vector<int> matchingPositions;
 
-    for (size_t i = 0; i < table.size(); i++)
+    auto indexIt = indexes.find(field);
+
+    if (indexIt != indexes.end())
     {
-        auto it = table[i].find(field);
-        if (it != table[i].end())
+        auto valueIt = indexIt->second.find(value);
+
+        if (valueIt != indexIt->second.end())
         {
-            indexes[field][it->second].push_back(static_cast<int>(i));
+            matchingPositions = valueIt->second;
         }
     }
-
-    cout << "Index created successfully for field: " << field << "\n";
+    return matchingPositions;
 }
 
-void Database::loadTestData(const vector<map<string, string>> &records)
+vector<int> Table::linearSearch(const string &field, const string &value) const
 {
-    table = records;
-    rebuildIndexes();
+    vector<int> matchingPositions;
+
+    for (size_t i = 0; i < records.size(); i++)
+    {
+        auto it = records[i].find(field);
+
+        if (it != records[i].end() && it->second == value)
+        {
+            matchingPositions.push_back(static_cast<int>(i));
+        }
+    }
+    return matchingPositions;
 }
 
-void Database::runBenchmark()
-{
-    Database testDB;
-
-    vector<map<string, string>> testData;
-
-    // Generate 50,000 test records
-    for (int i = 0; i < 50000; i++)
-    {
-        map<string, string> record;
-
-        record["name"] = "person" + to_string(i);
-        record["city"] = "city" + to_string(i);
-        record["sr. no."] = to_string(i + 1);
-
-        testData.push_back(record);
-    }
-
-    // Load records into temporary database
-    testDB.loadTestData(testData);
-
-    // Build Index on name
-    testDB.buildIndex("name");
-
-    const string target = "person49999";
-    const int repetitions = 100;
-
-    size_t linearMatches = 0;
-    size_t indexedMatches = 0;
-
-    // Measure linear search
-    auto linearStart = chrono::steady_clock::now();
-
-    for (int i = 0; i < repetitions; i++)
-    {
-        linearMatches += testDB.linearSearch("name", target).size();
-    }
-
-    auto linearEnd = chrono::steady_clock::now();
-
-    // Measure indexed search
-    auto indexedStart = chrono::steady_clock::now();
-
-    for (int i = 0; i < repetitions; i++)
-    {
-        indexedMatches += testDB.indexedSearch("name", target).size();
-    }
-
-    auto indexedEnd = chrono::steady_clock::now();
-
-    // Get results for comparison
-    vector<int> linearResult = testDB.linearSearch("name", target);
-    vector<int> indexedResult = testDB.indexedSearch("name", target);
-
-    cout << "========== SEARCH RESULT COMPARISON ==========\n";
-
-    if (!linearResult.empty() && !indexedResult.empty())
-    {
-        cout << "Linear Search Result:\n";
-        for (int pos : linearResult)
-        {
-            testDB.displayRecords({testData[pos]});
-        }
-
-        cout << "Indexed Search Result:\n";
-        for (int pos : indexedResult)
-        {
-            testDB.displayRecords({testData[pos]});
-        }
-    }
-    else
-    {
-        cout << "No matching records found.\n";
-    }
-
-    cout << "Results identical: "
-         << (linearResult == indexedResult ? "YES" : "NO") << '\n';
-
-    // Calculate execution times
-    auto linearTime = chrono::duration<double, milli>(
-                          linearEnd - linearStart)
-                          .count();
-
-    auto indexedTime = chrono::duration<double, milli>(
-                           indexedEnd - indexedStart)
-                           .count();
-
-    cout << "========== BENCHMARK RESULTS ==========\n";
-
-    cout << "Records: " << testData.size() << '\n';
-    cout << "Search repetitions: " << repetitions << '\n';
-
-    cout << "Linear search time: " << linearTime << " ms\n";
-    cout << "Indexed search time: " << indexedTime << " ms\n";
-
-    if (indexedTime > 0)
-    {
-        cout << "Speedup: " << linearTime / indexedTime << "x\n";
-    }
-
-    cout << "Linear matches: " << linearMatches << '\n';
-    cout << "Indexed matches: " << indexedMatches << '\n';
+bool Table::hasIndex(const string& field) const{
+    return indexes.find(field) != indexes.end();
 }
