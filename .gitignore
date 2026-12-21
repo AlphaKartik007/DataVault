@@ -1,6 +1,7 @@
 .vscode/
 *.exe
 *.o
+*.d
 *.out
-/data/dataVault.db
+/data/
 /build/

@@ -61,7 +61,20 @@ Command parseCommand(const std::vector<std::string> &tokens){
     if(tokens.empty())return cmd;
 
     cmd.type = toUpper(tokens[0]);
-
+    if(cmd.type == "CREATE" || cmd.type == "USE"){
+        if(tokens.size() != 3){
+            return cmd;
+        }
+        if(toUpper(tokens[1]) != "TABLE"){
+            return cmd;
+        }
+        if(tokens[2].empty()){
+            return cmd;
+        }
+        cmd.tableName = tokens[2];
+        cmd.isValid = true;
+        return cmd;
+    }
     if(cmd.type == "INSERT"){
         if(tokens.size() < 2){
             return cmd;

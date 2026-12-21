@@ -8,25 +8,16 @@
 
 using namespace std;
 
+const string DIRECTORY = "data";
+
 int main()
 {
     Database db;
 
-    /*
-    const string dbPath = "data/dataVault.db";
-
-    if(filesystem::exists(dbPath)){
-        if(!db.loadTable(dbPath)){
-            cerr<<"Failed to load database.\n";
-            return 1;
-        }
-    } else{
-        cout<<"No saved database found.\n";
+    if(!db.loadAll(DIRECTORY)){
+        cerr<<"Failed to load database!\n";
+        return 1;
     }
-
-    // Build index after loading the table:
-    db.buildIndex("name");
-    */
 
     while (true)
     {
@@ -55,14 +46,12 @@ int main()
         executeCommand(cmd, db);
     }
 
-    /*
-    if(!db.saveTable(dbPath)){
+    if(!db.saveAll(DIRECTORY)){
         cerr<<"Failed to save database.\n";
         return 1;
     }
 
     cout<<"Database saved successfully.\n";
-    */
     
     return 0;
 } 

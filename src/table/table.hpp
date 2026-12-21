@@ -12,7 +12,7 @@ class Table{
     std::unordered_map
     <std::string, std::unordered_map
     <std::string, std::vector<int>>> indexes;
-    void displayRecords(const std::vector<std::map<std::string, std::string>>& records);
+    void displayRecords(const std::vector<std::map<std::string, std::string>>& records) const;
     void rebuildIndexes();
     bool hasIndex(const std::string& field) const;
 

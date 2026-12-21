@@ -1,33 +1,34 @@
 
 CXX = g++
 CXXFLAGS = -std=c++17 -Wall -Wextra -MMD -MP
-
-SOURCES = src/main.cpp \
-          src/parser.cpp \
-          src/database.cpp \
-          src/formatter.cpp \
-          src/commands/commandHandler.cpp
-
-OBJECTS = $(patsubst src/%.cpp, build/%.o, $(SOURCES))
-DEPS = $(OBJECTS:.o=.d)
+INCLUDES = -Isrc -Isrc/database -Isrc/table -Isrc/commands
 
 TARGET = DataVault.exe
+
+SOURCES = src/main.cpp \
+		  src/formatter.cpp\
+          src/parser.cpp \
+          src/database/database.cpp \
+          src/table/table.cpp \
+          src/commands/commandHandler.cpp
+
+OBJECTS = $(SOURCES:.cpp=.o)
+DEPS = $(OBJECTS:.o=.d)
 
 all: $(TARGET)
 
 $(TARGET): $(OBJECTS)
-	$(CXX) $(OBJECTS) -o $(TARGET)
+	$(CXX) $(CXXFLAGS) $(OBJECTS) -o $(TARGET)
 
-build/%.o: src/%.cpp
-	@mkdir -p $(dir $@)
-	$(CXX) $(CXXFLAGS) -c $< -o $@
-
--include $(DEPS)
+%.o: %.cpp
+	$(CXX) $(CXXFLAGS) $(INCLUDES) -c $< -o $@
 
 run: $(TARGET)
 	./$(TARGET)
 
 clean:
-	rm -rf build $(TARGET)
+	rm -f $(OBJECTS) $(DEPS) $(TARGET)
+
+-include $(DEPS)
 
 .PHONY: all run clean

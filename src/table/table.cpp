@@ -28,8 +28,7 @@ void Table::rebuildIndexes()
     }
 }
 
-
-void Table::displayRecords(const vector<map<string, string>> &records)
+void Table::displayRecords(const vector<map<string, string>> &records) const
 {
     if (records.empty())
     {
@@ -235,8 +234,6 @@ void Table::buildIndex(const string &field)
             indexes[field][it->second].push_back(static_cast<int>(i));
         }
     }
-
-    cout << "Index created successfully for field: " << field << "\n";
 }
 
 bool Table::saveTable(const string &path) const

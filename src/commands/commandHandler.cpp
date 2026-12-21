@@ -72,6 +72,8 @@ void executeCommand(const Command &cmd, Database &db)
     else if(cmd.type == "INDEX")
     {
         table->buildIndex(cmd.conditionField);
+        cout<<"Index created successfully for field: "
+            <<cmd.conditionField<<"\n";
     }
     else
     {

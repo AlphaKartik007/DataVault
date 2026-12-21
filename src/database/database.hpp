@@ -15,6 +15,8 @@ class Database
     bool createTable(const std::string& tableName);
     bool useTable(const std::string& tableName);
     Table* getActiveTable();
+    bool saveAll(const std::string& directory) const;
+    bool loadAll(const std::string& directory);
 };
 
 #endif
