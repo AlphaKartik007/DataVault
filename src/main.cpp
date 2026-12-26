@@ -2,6 +2,7 @@
 #include "database/database.hpp"
 #include "command.hpp"
 #include "commands/commandHandler.hpp"
+#include "tests/tests.hpp"
 
 #include <iostream>
 #include <filesystem>
@@ -10,8 +11,11 @@ using namespace std;
 
 const string DIRECTORY = "data";
 
-int main()
+int main(int argc, char* argv[])
 {
+    if(argc == 2 && string(argv[1]) == "--test"){
+        return runTests() ? 0 : 1;
+    }
     Database db;
 
     if(!db.loadAll(DIRECTORY)){

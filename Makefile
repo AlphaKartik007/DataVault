@@ -10,7 +10,8 @@ SOURCES = src/main.cpp \
           src/parser.cpp \
           src/database/database.cpp \
           src/table/table.cpp \
-          src/commands/commandHandler.cpp
+          src/commands/commandHandler.cpp\
+		  src/tests/tests.cpp
 
 OBJECTS = $(SOURCES:.cpp=.o)
 DEPS = $(OBJECTS:.o=.d)
@@ -29,6 +30,10 @@ run: $(TARGET)
 clean:
 	rm -f $(OBJECTS) $(DEPS) $(TARGET)
 
+test:$(TARGET)
+	./$(TARGET) --test
+	
+
 -include $(DEPS)
 
-.PHONY: all run clean
+.PHONY: all run clean test
