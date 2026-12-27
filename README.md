@@ -4,6 +4,7 @@
 
 ## Features
 
+- **Multiple Tables:** Create and manage multiple tables independently.
 - **INSERT:** Add records using key-value pairs.
 - **SELECT ALL:** Display all records in a formatted table.
 - **SELECT WHERE:** Retrieve records matching a condition.
@@ -11,7 +12,7 @@
 - **DELETE WHERE:** Delete records matching a condition.
 - **Indexing:** Speed up searches using indexes on selected fields.
 - **INDEX:** Create an index on a field at runtime.
-- **File Persistence:** Automatically load data on startup and save it on exit.
+- **File Persistence:** Automatically load saved tables on startup and save data on exit.
 - **Dynamic Table Formatting:** Automatically adjusts column widths.
 - **Input Validation:** Handles malformed commands and invalid key-value pairs.
 - **HELP:** Display supported commands.
@@ -19,19 +20,18 @@
 
 ## Technologies Used
 
-- C++
+- C++17
 - STL (Vectors, Maps, Sets, Unordered Maps)
 - String Streams
 - File Handling (`fstream`)
-- Chrono (Performance Testing)
+- GNU Make
 
 ## Getting Started
 
 ### Prerequisites
 
-- G++ compiler
-- C++17 or later
-- GNU Make (optional, for using the Makefile)
+- G++ compiler supporting C++17 or later
+- GNU Make (for using the Makefile)
 
 ### Clone the Repository
 
@@ -42,16 +42,16 @@ cd DataVault
 
 ### Compile
 
-Using G++:
-
-```bash
-g++ -std=c++17 src/main.cpp src/parser.cpp src/database.cpp src/formatter.cpp src/commands/commandHandler.cpp -o DataVault.exe
-```
-
-Alternatively, if GNU Make is installed:
+Using the provided Makefile:
 
 ```bash
 make
+```
+
+Alternatively, compile manually using G++:
+
+```bash
+g++ -std=c++17 -Wall -Wextra -Isrc -Isrc/database -Isrc/table -Isrc/commands src/main.cpp src/parser.cpp src/formatter.cpp src/database/database.cpp src/table/table.cpp src/commands/commandHandler.cpp -o DataVault.exe
 ```
 
 ### Run
@@ -68,7 +68,15 @@ Or use:
 make run
 ```
 
-**Linux/macOS:** (compile using the appropriate executable name)
+**Linux/macOS:**
+
+Compile with the appropriate executable name:
+
+```bash
+g++ -std=c++17 -Wall -Wextra -Isrc -Isrc/database -Isrc/table -Isrc/commands src/main.cpp src/parser.cpp src/formatter.cpp src/database/database.cpp src/table/table.cpp src/commands/commandHandler.cpp -o DataVault
+```
+
+Then run:
 
 ```bash
 ./DataVault
@@ -78,19 +86,25 @@ make run
 
 | Command | Description |
 |---|---|
-| `INSERT key=value ...` | Insert a new record |
-| `SELECT ALL` | Display all records |
-| `SELECT WHERE key=value` | Retrieve matching records |
+| `CREATE TABLE table_name` | Create a new table |
+| `USE TABLE table_name` | Select an existing table |
+| `INSERT key=value ...` | Insert a new record into the active table |
+| `SELECT ALL` | Display all records in the active table |
+| `SELECT WHERE key=value` | Retrieve records matching a condition |
 | `UPDATE WHERE key=value SET key=value` | Update matching records |
 | `DELETE WHERE key=value` | Delete matching records |
-| `INDEX field` | Create an index on a field |
-| `HELP` | Show available commands |
-| `QUIT` | Save data and exit |
+| `INDEX field` | Create an index on a field in the active table |
+| `HELP` | Display supported commands |
+| `QUIT` | Save data and exit the application |
 
 ### Example
 
 ```text
+CREATE TABLE students
+USE TABLE students
+
 INSERT name=Rahul age=21 city=Delhi
+INSERT name=Aman age=22 city=Noida
 
 SELECT ALL
 
@@ -99,46 +113,62 @@ SELECT WHERE name=Rahul
 
 UPDATE WHERE name=Rahul SET age=22
 
-DELETE WHERE name=Rahul
+DELETE WHERE name=Aman
 
 QUIT
 ```
 
 ## Data Persistence
 
-DataVault stores records in `data/dataVault.db`.
+DataVault automatically saves and loads tables using individual `.db` files inside the `data/` directory.
 
-Each line represents one record, with fields separated by semicolons and key-value pairs separated by equals signs.
-
-Example:
+For example, if two tables named `students` and `employees` exist, the directory structure will look like this:
 
 ```text
-name=asha;age=21;city=delhi
-name=rahul;age=22;city=noida
+DataVault/
+│
+├── data/
+│   ├── students.db
+│   └── employees.db
+│
+├── src/
+├── Makefile
+└── README.md
 ```
 
-- Existing records are automatically loaded when the application starts.
-- Updated data is automatically saved when the application exits.
-- Field values currently cannot contain spaces, semicolons, or equals signs.
+### On-Disk Format
 
-## Indexing and Performance
+Each line in a `.db` file represents one record.
 
-DataVault uses indexes to make searches faster. Instead of checking every record, it can directly find records using the selected field's index. If a field has no index, it uses a normal search.
+- Fields are separated by semicolons (`;`).
+- Each field is stored as a key-value pair.
+- Keys and values are separated by an equals sign (`=`).
 
-Indexes are maintained when records are inserted, updated, or deleted.
+Example contents of `students.db`:
 
-### Benchmark Results
+```text
+age=21;city=delhi;name=asha
+age=22;city=noida;name=rahul
+```
 
-Tested with 50,000 records and 100 search repetitions.
+### Persistence Behavior
 
-| Search Method | Execution Time |
-|---|---:|
-| Linear Search | 2970.33 ms |
-| Indexed Search | 0.1212 ms |
+- Saved tables are automatically loaded when the application starts.
+- Each table is saved to its corresponding `.db` file.
+- Data is automatically saved when the application exits normally, including through QUIT or end-of-input (EOF).
+- The `data/` directory is created automatically when saving data if it does not already exist.
 
-**Measured speedup: 24,507.7x**
+**Current Format Limitations:** Field values cannot contain spaces, semicolons, or equals signs.
 
-The benchmark compares the time taken by both search methods on the same dataset.
+## Indexing
+
+DataVault uses indexes to improve search performance.
+
+- The `name` field is indexed by default.
+- Additional indexes can be created at runtime using the `INDEX` command.
+- Indexed searches use the corresponding index when available.
+- If a field has no index, DataVault falls back to linear search.
+- Indexes are maintained when records are inserted, updated, or deleted.
 
 ## Author
 

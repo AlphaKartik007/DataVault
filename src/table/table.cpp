@@ -9,6 +9,7 @@
 
 using namespace std;
 
+// Rebuild all existing indexes using current record positions.
 void Table::rebuildIndexes()
 {
     for (auto &index : indexes)
@@ -35,6 +36,8 @@ void Table::displayRecords(const vector<map<string, string>> &records) const
         cout << "No records found.\n";
         return;
     }
+
+    // Collect unique columns from all records to build table header.
     vector<string> columns;
     set<string> seen;
 
@@ -50,6 +53,7 @@ void Table::displayRecords(const vector<map<string, string>> &records) const
         }
     }
 
+    // Calculate required width for each column.
     vector<size_t> widths;
     for (const string &col : columns)
     {
@@ -84,10 +88,11 @@ void Table::displayRecords(const vector<map<string, string>> &records) const
 
 void Table::insertRecord(map<string, string> record)
 {
-    int pos = records.size();
+    int pos = static_cast<int>(records.size());
 
     records.push_back(record);
 
+    // Update existing indexes with newly inserted record's position.
     for (auto &index : indexes)
     {
         const string &field = index.first;
@@ -112,7 +117,6 @@ void Table::selectWhere(const string &field, const string &value)
     auto indexIt = indexes.find(field);
     if (indexIt != indexes.end())
     {
-        cout << "[Debug] Using index for field: " << field << '\n';
         auto valueIt = indexIt->second.find(value);
         if (valueIt != indexIt->second.end())
         {
@@ -125,7 +129,6 @@ void Table::selectWhere(const string &field, const string &value)
     else
     {
         // Fallback: Linear search
-        cout << "[Debug] Using linear scan for field: " << field << '\n';
         for (const auto &record : records)
         {
             auto it = record.find(field);
@@ -145,39 +148,52 @@ void Table::updateWhere(const string &field,
 {
     int updatedCount = 0;
 
+    // Find every record matching the WHERE condition
     for (size_t i = 0; i < records.size(); i++)
     {
         auto condition = records[i].find(field);
 
+        // Update only if field exists and its value matches
         if (condition != records[i].end() && condition->second == value)
         {
+            // Apply every field-value pair provided in UPDATE command.
             for (const auto &update : updates)
             {
                 const string &updateField = update.first;
                 const string &newValue = update.second;
 
+                // Check whether field being updated has an index.
                 auto indexIt = indexes.find(updateField);
                 if (indexIt != indexes.end())
                 {
+                    // Find record's existing value for this indexed field.
                     auto oldValueIt = records[i].find(updateField);
 
                     if (oldValueIt != records[i].end())
                     {
                         string oldValue = oldValueIt->second;
 
+                        // Get all record positions associated with the old value.
                         auto &positions = indexIt->second[oldValue];
 
+                        // Remove this record's position from the old value's index.
                         positions.erase(
                             remove(positions.begin(), positions.end(),
                                    static_cast<int>(i)),
                             positions.end());
+
+                        // Remove the old value's entry if no records use it anymore.
                         if (positions.empty())
                         {
                             indexIt->second.erase(oldValue);
                         }
                     }
+
+                    // Add this record's position under its new value in index.
                     indexIt->second[newValue].push_back(static_cast<int>(i));
                 }
+
+                // Update the actual record after maintaining its index. 
                 records[i][updateField] = newValue;
             }
             updatedCount++;
@@ -217,6 +233,7 @@ void Table::deleteWhere(const string &field, const string &value)
     }
     else
     {
+        // Rebuild indexes because deleting records changes their positions.
         rebuildIndexes();
         cout << deletedRecords << " record(s) deleted successfully.\n";
     }
@@ -226,6 +243,7 @@ void Table::buildIndex(const string &field)
 {
     indexes[field].clear();
 
+    // Map each field value to the positions records containing that value.
     for (size_t i = 0; i < records.size(); i++)
     {
         auto it = records[i].find(field);
@@ -245,6 +263,8 @@ bool Table::saveTable(const string &path) const
         cout << "Error opening the file.\n";
         return false;
     }
+
+    // Separate fields with ';' and store each field-value pair as key=value.
     for (const auto &row : records)
     {
         bool firstField = true;
@@ -259,9 +279,9 @@ bool Table::saveTable(const string &path) const
         }
         file << "\n";
     }
-    bool success = file.good();
+    
     file.close();
-    return success;
+    return file.good();
 }
 
 bool Table::loadTable(const string &path)
@@ -278,6 +298,7 @@ bool Table::loadTable(const string &path)
 
     string line;
 
+    // Reconstruct records by parsing each saved field-value pair.
     while (getline(file, line))
     {
         if (line.empty())
@@ -306,6 +327,7 @@ bool Table::loadTable(const string &path)
     return !file.bad();
 }
 
+// Return the record positions associated with the requested indexed value.
 vector<int> Table::indexedSearch(const string &field, const string &value) const
 {
     vector<int> matchingPositions;
@@ -324,6 +346,7 @@ vector<int> Table::indexedSearch(const string &field, const string &value) const
     return matchingPositions;
 }
 
+// Check every record and collect positions matching the requested field value.
 vector<int> Table::linearSearch(const string &field, const string &value) const
 {
     vector<int> matchingPositions;
@@ -340,6 +363,3 @@ vector<int> Table::linearSearch(const string &field, const string &value) const
     return matchingPositions;
 }
 
-bool Table::hasIndex(const string& field) const{
-    return indexes.find(field) != indexes.end();
-}

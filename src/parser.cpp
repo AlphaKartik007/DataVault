@@ -31,6 +31,8 @@ bool parseFields(const vector<string> &tokens, size_t from, map<string, string> 
     for (size_t i = from; i < tokens.size(); i++)
     {
         string tok = tokens[i];
+
+        // Split each token into a key and value using '=' as the separator.
         size_t pos = tok.find('=');
 
         if (pos == string::npos)
@@ -45,6 +47,7 @@ bool parseFields(const vector<string> &tokens, size_t from, map<string, string> 
         {
             return false;
         }
+        // Reject duplicate keys to avoid overwriting existing values.
         if (record.find(key) != record.end())
         {
             cout << "Duplicate key\n";
@@ -60,7 +63,10 @@ Command parseCommand(const std::vector<std::string> &tokens){
 
     if(tokens.empty())return cmd;
 
+    // Identify the command using its first token (case-insensitive).
     cmd.type = toUpper(tokens[0]);
+
+    // Validate the syntax and extract the table name.
     if(cmd.type == "CREATE" || cmd.type == "USE"){
         if(tokens.size() != 3){
             return cmd;
@@ -75,6 +81,7 @@ Command parseCommand(const std::vector<std::string> &tokens){
         cmd.isValid = true;
         return cmd;
     }
+    // Parse all remaining tokens as field-value pairs.
     if(cmd.type == "INSERT"){
         if(tokens.size() < 2){
             return cmd;
@@ -82,9 +89,10 @@ Command parseCommand(const std::vector<std::string> &tokens){
         
         if(parseFields(tokens, 1, cmd.fields)){
             cmd.isValid = true;
-        };
+        }
         return cmd;
     } 
+    // Handle SELECT ALL and SELECT WHERE separately.
     else if(cmd.type == "SELECT"){
         if(tokens.size() == 2 && toUpper(tokens[1]) == "ALL"){
             cmd.isValid = true;
@@ -99,6 +107,7 @@ Command parseCommand(const std::vector<std::string> &tokens){
         }
         return cmd;
     }
+    // Validate the WHERE and SET clauses before extracting update fields.
     else if(cmd.type == "UPDATE"){
         if(tokens.size() < 5){
             return cmd;
@@ -125,6 +134,7 @@ Command parseCommand(const std::vector<std::string> &tokens){
         cmd.isValid = true;
         return cmd;
     }
+    // Validate the WHERE condition and extract its field-value pair.
     else if(cmd.type == "DELETE"){
         if(tokens.size() != 3){
             return cmd;
@@ -142,6 +152,7 @@ Command parseCommand(const std::vector<std::string> &tokens){
 
         return cmd;
     }
+    // Store the field for which an index should be created.
     else if(cmd.type == "INDEX"){
         if(tokens.size() == 2 && tokens[1].size() > 0){
             cmd.conditionField = tokens[1];

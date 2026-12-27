@@ -3,6 +3,7 @@
 
 #include <vector>
 #include <string>
+#include <cstddef>
 
 void printBorder(const std::vector<size_t> &widths);
 void printRow(const std::vector<std::string> &cells,

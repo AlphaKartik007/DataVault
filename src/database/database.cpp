@@ -2,7 +2,6 @@
 #include "../table/table.hpp"
 
 #include <iostream>
-#include <fstream>
 #include <filesystem>
 
 using namespace std;
@@ -15,7 +14,7 @@ bool Database::createTable(const string &tableName)
         return false;
     }
     Table table;
-    table.buildIndex("name");
+    table.buildIndex("name");   // Create the default index for name-based searches
     tables.emplace(tableName, std::move(table));
     cout << "Table " << tableName << " created successfully.\n";
     return true;
@@ -38,19 +37,16 @@ Table *Database::getActiveTable()
 {
     auto it = tables.find(activeTable);
     if (it == tables.end())
-    {
-        cerr << "No active table selected.\n";
         return nullptr;
-    }
 
     return &(it->second);
 }
 
 bool Database::saveAll(const string& directory) const{
+    // Ensure the directory exists before saving table files.
     filesystem::create_directories(directory);
     for(const auto& table : tables){
-        string filename = table.first;
-        string path = directory + "/" + filename + ".db";
+        string path = directory + "/" + table.first + ".db";
         if(!table.second.saveTable(path))
             return false;
     }
@@ -62,6 +58,7 @@ bool Database::loadAll(const string& directory){
         return true;
     }
 
+    // Clear existing tables before loading saved ones to avoid duplicate or stale data.
     tables.clear();
     activeTable.clear();
 
@@ -73,7 +70,7 @@ bool Database::loadAll(const string& directory){
                 cerr<<"Failed to load table.\n";
                 return false;
             }
-            table.buildIndex("name");
+            table.buildIndex("name");   // Rebuild the index after loading the records
             tables.emplace(filename, std::move(table));
         }
     }

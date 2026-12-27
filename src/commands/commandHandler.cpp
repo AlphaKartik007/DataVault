@@ -19,8 +19,8 @@ void executeCommand(const Command &cmd, Database &db)
     {
         // Print help information
         cout << "Supported commands:\n"
-             << "  CREATE TABLE name -> Creates a new table with tablename->name/\n"
-             << "  USE TABLE name -> Selects table with tablename->name\n"
+             << "  CREATE TABLE name -> Creates a new table named 'name'/\n"
+             << "  USE TABLE name -> Selects table named 'name'\n"
              << "  INSERT key=value key=value ... -> Add a record (any number of fields).\n"
              << "  SELECT ALL -> Show every record as a table.\n"
              << "  SELECT WHERE key=value -> Show matching records.\n"
@@ -33,9 +33,12 @@ void executeCommand(const Command &cmd, Database &db)
         return;
     }
 
+    // Get the currently selected table for table-level operations.
     Table* table = db.getActiveTable();
 
     // Table level commands:
+
+    // Prevent table-level operations when no table is selected.
     if (table == nullptr){
         cout << "Please select a table first using USE TABLE.\n";
         return;
@@ -43,6 +46,7 @@ void executeCommand(const Command &cmd, Database &db)
     if(cmd.type == "INSERT"){
         table->insertRecord(cmd.fields);
     }
+    // An empty condition field indicates SELECT ALL; otherwise, perform SELECT WHERE.
     else if (cmd.type == "SELECT")
     {
         if (cmd.conditionField.empty())

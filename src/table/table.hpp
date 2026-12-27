@@ -8,13 +8,12 @@
 
 class Table{
     private:
-    std::vector<std::map<std::string, std::string>> records;
+    std::vector<std::map<std::string, std::string>> records; // Stores records, where each record maps field names to their values.
     std::unordered_map
     <std::string, std::unordered_map
-    <std::string, std::vector<int>>> indexes;
+    <std::string, std::vector<int>>> indexes; // Maps field values to the positions of matching records.
     void displayRecords(const std::vector<std::map<std::string, std::string>>& records) const;
     void rebuildIndexes();
-    bool hasIndex(const std::string& field) const;
 
     public:
     void insertRecord(std::map<std::string, std::string> record);

@@ -12,7 +12,7 @@ struct Command{
     std::string conditionField;
     std::string conditionValue;
 
-    std::map<std::string, std::string> fields;
+    std::map<std::string, std::string> fields;  // Fields and values for INSERT/UPDATE.
 };
 
 #endif

@@ -8,8 +8,8 @@
 class Database
 {
     private:
-    std::map<std::string, Table> tables;
-    std::string activeTable;
+    std::map<std::string, Table> tables;   // Stores all tables using their names as keys.
+    std::string activeTable;            // Name of the currently selected table.
 
     public:
     bool createTable(const std::string& tableName);

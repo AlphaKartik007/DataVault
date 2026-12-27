@@ -4,6 +4,7 @@
 
 using namespace std;
 
+// Print a horizontal border using the calculated column widths.
 void printBorder(const std::vector<size_t> &widths)
 {
     cout << "+";
@@ -14,6 +15,7 @@ void printBorder(const std::vector<size_t> &widths)
     cout << '\n';
 }
 
+// Print each cell with padding to keep the table columns aligned.
 void printRow(const vector<string> &cells, const vector<size_t> &widths)
 {
     cout << '|';

@@ -5,7 +5,6 @@
 #include "tests/tests.hpp"
 
 #include <iostream>
-#include <filesystem>
 
 using namespace std;
 
@@ -13,9 +12,12 @@ const string DIRECTORY = "data";
 
 int main(int argc, char* argv[])
 {
+    // Run automated tests when the program is launched with --test.
     if(argc == 2 && string(argv[1]) == "--test"){
         return runTests() ? 0 : 1;
     }
+
+    // Initialize the database and load previously saved tables.
     Database db;
 
     if(!db.loadAll(DIRECTORY)){
@@ -23,15 +25,18 @@ int main(int argc, char* argv[])
         return 1;
     }
 
+    // Read and process commands until the user exits or input ends.
     while (true)
     {
         string input;
         if (!getline(cin, input))
             break;
 
+        // Ignore empty or whitespace-only input.
         if (input.find_first_not_of(" \t\n\r") == string::npos)
             continue;
 
+        // Convert the input into tokens and parse it into a Command object.
         vector<string> tokens = generateTokens(input);
         if (tokens.empty())
             continue;
