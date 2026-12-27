@@ -51,7 +51,7 @@ make
 Alternatively, compile manually using G++:
 
 ```bash
-g++ -std=c++17 -Wall -Wextra -Isrc -Isrc/database -Isrc/table -Isrc/commands src/main.cpp src/parser.cpp src/formatter.cpp src/database/database.cpp src/table/table.cpp src/commands/commandHandler.cpp -o DataVault.exe
+g++ -std=c++17 -Wall -Wextra -Isrc -Isrc/database -Isrc/table -Isrc/commands src/main.cpp src/parser.cpp src/formatter.cpp src/database/database.cpp src/table/table.cpp src/commands/commandHandler.cpp src/tests/tests.cpp -o DataVault.exe
 ```
 
 ### Run
@@ -73,7 +73,7 @@ make run
 Compile with the appropriate executable name:
 
 ```bash
-g++ -std=c++17 -Wall -Wextra -Isrc -Isrc/database -Isrc/table -Isrc/commands src/main.cpp src/parser.cpp src/formatter.cpp src/database/database.cpp src/table/table.cpp src/commands/commandHandler.cpp -o DataVault
+g++ -std=c++17 -Wall -Wextra -Isrc -Isrc/database -Isrc/table -Isrc/commands src/main.cpp src/parser.cpp src/formatter.cpp src/database/database.cpp src/table/table.cpp src/commands/commandHandler.cpp src/tests/tests.cpp -o DataVault
 ```
 
 Then run:
